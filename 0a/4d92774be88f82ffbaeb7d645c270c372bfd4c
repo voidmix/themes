@@ -1,0 +1,16 @@
+tests/package.mjs
+  h_f0766e80fd3864 372-374
+tsdown.config.ts
+  h_f0766e80fd3864 6,17-18,26-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0a4d92774be88f82ffbaeb7d645c270c372bfd4c",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
