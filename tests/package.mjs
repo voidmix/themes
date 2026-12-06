@@ -369,6 +369,9 @@ export function PlainApp() {
       assert.equal(await page.evaluate(() => localStorage.getItem("theme")), "light");
 
       // cookieInit mode + BroadcastChannel cross-tab sync between two real tabs!
+      await page.evaluate(() => {
+        document.cookie = "theme=dark; Path=/";
+      });
       await go("cookieInit");
       assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
       const tab2 = await context.newPage();

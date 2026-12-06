@@ -3,8 +3,7 @@ import { defineConfig } from "tsdown";
 export default defineConfig([
   {
     entry: {
-      index: "src/index.ts",
-      tanstack: "src/tanstack.tsx",
+      server: "src/server.ts",
     },
     format: ["esm"],
     dts: true,
@@ -12,11 +11,11 @@ export default defineConfig([
     fixedExtension: false,
     platform: "neutral",
     target: "es2022",
-    banner: { js: '"use client";' },
   },
   {
     entry: {
-      server: "src/server.ts",
+      index: "src/index.ts",
+      tanstack: "src/tanstack.tsx",
     },
     format: ["esm"],
     dts: true,
@@ -24,5 +23,9 @@ export default defineConfig([
     fixedExtension: false,
     platform: "neutral",
     target: "es2022",
+    banner: { js: '"use client";' },
+    deps: {
+      neverBundle: ["./server.js"],
+    },
   },
 ]);
