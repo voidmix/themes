@@ -1,4 +1,11 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  CSSProperties,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+  RefCallback,
+} from "react";
 
 export type DataAttribute = `data-${string}`;
 export type Attribute = DataAttribute | "class";
@@ -113,7 +120,21 @@ export interface ResolvedRequestTheme {
   vary: "Cookie";
 }
 
+export interface ThemeScopeState {
+  /** Theme requested by this scope, before system resolution or DOM mapping. */
+  theme: string;
+  /** Concrete theme name. A system theme is unresolved during SSR. */
+  resolvedTheme: string | undefined;
+}
+
 export interface ThemeScopeProps extends ComponentPropsWithoutRef<"div"> {
+  /** Replace the default div with an element, or spread the supplied props in a render function. */
+  render?:
+    | ReactElement
+    | ((
+        props: HTMLAttributes<HTMLElement> & HtmlThemeProps & { ref: RefCallback<HTMLElement> | null },
+        state: ThemeScopeState,
+      ) => ReactElement);
   /** Scoped theme for this subtree (`"light"`, `"dark"`, `"system"`, or a custom theme). */
   theme: string;
   /** HTML attribute(s) applied to the scope element. Defaults to `["class", "data-theme"]`. */

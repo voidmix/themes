@@ -38,7 +38,7 @@ Peer dependencies: `react >= 18` (and optional `@tanstack/react-router >= 1` whe
 
 | Entrypoint | Purpose |
 | --- | --- |
-| `@voidmix/themes` | React 18/19 core (`ThemeProvider`, `useTheme`, `ThemeScope`, `useThemeScope`, `observeTheme`, plus SSR helpers). Zero router dependency. |
+| `@voidmix/themes` | React 18/19 core (`ThemeProvider`, `useTheme`, `ThemeScope`, `useThemeScope`, `useThemeScopeProps`, `observeTheme`, plus SSR helpers). Zero router dependency. |
 | `@voidmix/themes/tanstack` | TanStack Start / TanStack Router `ThemeProvider` using `<ScriptOnce>` (re-exports everything from `@voidmix/themes`). |
 | `@voidmix/themes/server` | Pure server/runtime-agnostic helpers (`parseThemeCookie`, `resolveRequestTheme`, `serializeThemeCookie`, `getHtmlThemeProps`, `getThemeScript`). |
 | `@voidmix/themes/tailwind.css` | Tailwind CSS v4 `@custom-variant dark` with `@scope` boundary support for `<ThemeScope>`. |
@@ -142,6 +142,76 @@ export function PreviewCard() {
   );
 }
 ```
+
+### Compose a scope with an element
+
+`ThemeScope` renders a `div` by default. Pass an element to `render` to apply the
+scope directly to that element. Custom components should forward the ref and
+spread the received props onto their DOM node.
+
+```tsx
+<ThemeScope theme="dark" render={<section className="rounded-xl" />}>
+  <PreviewCard />
+</ThemeScope>
+```
+
+The element and scope share a DOM node. Both refs receive it, class names are
+combined, and the element's styles take precedence. The element's event handler
+runs first. For full control, use the callback form and spread its props.
+
+```tsx
+<ThemeScope
+  theme="system"
+  render={(props, state) => (
+    <section {...props} data-resolved={state.resolvedTheme} />
+  )}
+>
+  <PreviewCard />
+</ThemeScope>
+```
+
+`state.theme` and `useThemeScope()` return the declared name, including
+`"system"`. For a system scope, `state.resolvedTheme` is undefined during SSR
+and tracks the OS preference in the browser, even outside a provider.
+
+### Carry a theme through a portal
+
+React context follows a portal, while CSS inheritance follows its DOM parent.
+Call `useThemeScopeProps()` inside the scope and spread the result onto the
+portal root. For example, with Base UI installed in the app:
+
+```tsx
+import { Dialog } from "@base-ui/react/dialog";
+import { ThemeScope, useThemeScopeProps } from "@voidmix/themes";
+
+function SettingsDialog() {
+  const scopeProps = useThemeScopeProps();
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Settings</Dialog.Trigger>
+      <Dialog.Portal {...scopeProps}>
+        <Dialog.Popup className="bg-white dark:bg-black">
+          <Dialog.Title>Settings</Dialog.Title>
+          <Dialog.Close>Close</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+export function SettingsPreview() {
+  return (
+    <ThemeScope theme="dark">
+      <SettingsDialog />
+    </ThemeScope>
+  );
+}
+```
+
+The hook returns the nearest scope's generated theme attributes, respecting
+`attribute`, `value`, and `enableColorScheme`. Layout classes, IDs, and handlers
+stay on the original element. Outside a scope it returns `{}`, so a portal
+under `body` inherits the document theme.
 
 ---
 

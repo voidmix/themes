@@ -1,5 +1,5 @@
 export { ThemeProvider, useTheme } from "./theme-provider.js";
-export { ThemeScope, useThemeScope } from "./theme-scope.js";
+export { ThemeScope, useThemeScope, useThemeScopeProps } from "./theme-scope.js";
 export { observeTheme } from "./observe-theme.js";
 export {
   getHtmlThemeProps,
@@ -21,6 +21,7 @@ export type {
   StorageMode,
   ThemeProviderProps,
   ThemeScopeProps,
+  ThemeScopeState,
   ThemeScriptOptions,
   ThemeStorageAdapter,
   UseThemeProps,

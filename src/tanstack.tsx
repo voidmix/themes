@@ -45,6 +45,7 @@ export {
   ThemeScope,
   useTheme,
   useThemeScope,
+  useThemeScopeProps,
 } from "./index.js";
 
 export type {
@@ -59,6 +60,7 @@ export type {
   StorageMode,
   ThemeProviderProps,
   ThemeScopeProps,
+  ThemeScopeState,
   ThemeScriptOptions,
   ThemeStorageAdapter,
   UseThemeProps,

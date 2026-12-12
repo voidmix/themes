@@ -4,6 +4,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
+import { compile } from "tailwindcss";
 
 const root = resolve(import.meta.dir, "..");
 const temp = mkdtempSync(join(tmpdir(), "voidmix-themes-consumer-"));
@@ -88,7 +89,7 @@ export function PlainApp() {
 
   // Full consumer with @tanstack/react-router
   const deps = Object.fromEntries(
-    ["react", "react-dom", "@types/react", "@types/react-dom", "@tanstack/react-router"].map(
+    ["react", "react-dom", "@types/react", "@types/react-dom", "@tanstack/react-router", "@base-ui/react"].map(
       (name) => [name, devDeps[name]],
     ),
   );
@@ -174,6 +175,8 @@ export function PlainApp() {
       `
       import { createElement } from "react";
       import { renderToString } from "react-dom/server";
+      import { Button } from "@base-ui/react/button";
+      import { ThemeScope } from "@voidmix/themes";
       import { StandaloneFixture, RouterFixture, createFixtureRouter } from "./consumer.js";
 
       async function renderMode(mode) {
@@ -195,6 +198,14 @@ export function PlainApp() {
       const modes = JSON.parse(process.argv[1]);
       const out = {};
       for (const mode of modes) out[mode] = await renderMode(mode);
+      out.button = renderToString(createElement(ThemeScope, {
+        theme: "dark",
+        render: createElement(Button, {
+          disabled: true,
+          className: state => state.disabled ? "muted" : "active",
+          style: state => ({ opacity: state.disabled ? 0.5 : 1 }),
+        }),
+      }));
       console.log(JSON.stringify(out));
       `,
       JSON.stringify(modes),
@@ -207,6 +218,11 @@ export function PlainApp() {
   }
   assert.doesNotMatch(html.adapter, /<script>/i);
   assert.match(html.cookieInit, /dark\|dark\|/);
+  assert.match(html.default, /<section[^>]*data-resolved="light"/);
+  assert.match(html.default, /data-palette="night"/);
+  assert.match(html.button, /class="muted dark"/);
+  assert.match(html.button, /color-scheme:dark/);
+  assert.match(html.button, /opacity:0\.5/);
 
   // 3. Real Chromium hydration + FOUC + interactions + cross-tab (StorageEvent + BroadcastChannel) + adapter + ThemeScope + observeTheme
   writeFileSync(
@@ -347,11 +363,35 @@ export function PlainApp() {
       });
       await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
 
+      // A portaled popup keeps its nearest scope even when the document is dark.
+      const variant = readFileSync(join(temp, "node_modules/@voidmix/themes/dist/tailwind.css"), "utf8");
+      const compiler = await compile(variant + "\n@tailwind utilities;");
+      await page.addStyleTag({ content: compiler.build(["[--palette:light]", "dark:[--palette:dark]"]) });
+      const scopeBox = page.locator("#scope-box");
+      const trigger = page.locator(".trigger.trigger-scope");
+      assert.equal(await trigger.evaluate((el) => el.style.padding), "4px");
+      assert.equal(await trigger.evaluate((el) => el.style.margin), "2px");
+      await page.getByRole("button", { name: "Open scoped dialog" }).click();
+      const portal = page.getByTestId("portal");
+      await portal.getByText("element,scope").waitFor();
+      assert.equal(await portal.evaluate((el) => el.closest("#app") === null), true);
+      assert.equal(await portal.evaluate((el) => el.style.padding), "");
+      assert.equal(await portal.evaluate((el) => el.classList.contains("card")), false);
+      assert.equal(await portal.getAttribute("data-theme"), "light");
+      const palette = (locator) =>
+        locator.evaluate((el) => getComputedStyle(el).getPropertyValue("--palette").trim());
+      assert.equal(await palette(portal), "light");
+      assert.equal(await palette(portal.getByRole("dialog")), "light");
+
       // ThemeScope (light -> dark -> system) + observeTheme
       assert.equal(await page.locator("#scope-box").getAttribute("data-theme"), "light");
       const beforeScope = await page.locator("#scope").textContent();
       await page.getByRole("button", { name: "Toggle scope" }).click();
       assert.equal(await page.locator("#scope-box").getAttribute("data-theme"), "dark");
+      assert.equal(await scopeBox.getAttribute("data-resolved"), "dark");
+      assert.equal(await portal.getAttribute("data-theme"), "dark");
+      assert.equal(await palette(portal), "dark");
+      assert.equal(await palette(portal.getByRole("dialog")), "dark");
       await page.waitForFunction(
         (prev) => document.querySelector("#scope")?.textContent !== prev,
         beforeScope,
@@ -361,6 +401,20 @@ export function PlainApp() {
       // Toggle scope again -> "system" resolves to current OS theme ("light")
       await page.getByRole("button", { name: "Toggle scope" }).click();
       assert.equal(await page.locator("#scope-box").getAttribute("data-theme"), "light");
+      assert.match(await page.locator("#scope").textContent(), /^system\|/);
+      assert.equal(await portal.getAttribute("data-theme"), "light");
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.waitForFunction(() => document.querySelector("#scope-box")?.dataset.resolved === "dark");
+      assert.equal(await portal.evaluate((el) => el.style.colorScheme), "dark");
+      await page.getByRole("button", { name: "Close scoped dialog" }).click();
+      await portal.waitFor({ state: "detached" });
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.getByRole("button", { name: "Set light" }).click();
+      await page.getByRole("button", { name: "Open scoped dialog" }).click();
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.waitForFunction(() => document.querySelector("#scope-box")?.dataset.resolved === "dark");
+      assert.equal(await palette(portal), "dark");
+      assert.equal(await palette(portal.getByRole("dialog")), "dark");
 
       // forcedTheme locks DOM to dark without overwriting localStorage
       await page.evaluate(() => localStorage.setItem("theme", "light"));

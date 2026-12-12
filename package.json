@@ -59,11 +59,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsdown && cp src/tailwind.css dist/tailwind.css",
+    "build": "tsdown",
     "build:playground": "vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "bun run build && bun tests/package.mjs",
-    "check": "bun run typecheck && bun run build && bun run build:playground && bun run test",
+    "check": "bun run typecheck && bun run build:playground && bun run test",
     "release": "node scripts/release.mjs",
     "prepack": "bun run build"
   },
@@ -81,6 +81,7 @@
     }
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
     "@tanstack/react-router": "1.170.46",
     "@types/node": "^22.0.0",
     "@types/react": "19.3.3",
@@ -89,6 +90,7 @@
     "playwright": "1.65.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
     "tsdown": "0.23.8",
     "typescript": "7.0.2",
     "vite": "8.4.1"
