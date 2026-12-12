@@ -1,6 +1,6 @@
 {
   "name": "@voidmix/themes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-FOUC theming for React, TanStack Start, and TanStack Router — SSR script injection, Cookie SSR helpers, multi-attribute sync, custom storage adapters, cross-tab BroadcastChannel sync, and scoped themes.",
   "license": "MIT",
   "author": "Zack <heyloyep@gmail.com> (https://github.com/loyep)",
