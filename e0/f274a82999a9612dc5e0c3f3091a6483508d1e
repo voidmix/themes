@@ -1,0 +1,19 @@
+package.json
+  s_02bc0978da665e::t_c9c7e251189d29 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e0f274a82999a9612dc5e0c3f3091a6483508d1e",
+  "prompts": {},
+  "sessions": {
+    "s_02bc0978da665e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26926-a87f-7d73-99ee-281d84592a6c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
