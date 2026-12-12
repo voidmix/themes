@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
@@ -24,7 +25,7 @@ try {
     "dist/tanstack.d.ts",
     "dist/server.js",
     "dist/server.d.ts",
-    "dist/tailwind.css",
+    "dist/styles.css",
     "LICENSE",
     "README.md",
   ]) {
@@ -364,7 +365,10 @@ export function PlainApp() {
       await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
 
       // A portaled popup keeps its nearest scope even when the document is dark.
-      const variant = readFileSync(join(temp, "node_modules/@voidmix/themes/dist/tailwind.css"), "utf8");
+      const consumer = createRequire(join(temp, "package.json"));
+      const styles = consumer.resolve("@voidmix/themes/styles.css");
+      assert.equal(consumer.resolve("@voidmix/themes/tailwind.css"), styles);
+      const variant = readFileSync(styles, "utf8");
       const compiler = await compile(variant + "\n@tailwind utilities;");
       await page.addStyleTag({ content: compiler.build(["[--palette:light]", "dark:[--palette:dark]"]) });
       const scopeBox = page.locator("#scope-box");

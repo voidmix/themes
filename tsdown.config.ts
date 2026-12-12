@@ -23,7 +23,7 @@ export default defineConfig([
       tanstack: "src/tanstack.tsx",
     },
     clean: false,
-    copy: [{ from: "src/tailwind-dark-variant.css", rename: "tailwind.css" }],
+    copy: ["src/styles.css"],
     banner: { js: '"use client";' },
     deps: {
       neverBundle: ["./server.js"],

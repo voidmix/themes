@@ -12,8 +12,8 @@ export default defineConfig({
       { find: "@voidmix/themes/tanstack", replacement: resolve(root, "src/tanstack.tsx") },
       { find: "@voidmix/themes/server", replacement: resolve(root, "src/server.ts") },
       {
-        find: "@voidmix/themes/tailwind.css",
-        replacement: resolve(root, "src/tailwind-dark-variant.css"),
+        find: /^@voidmix\/themes\/(styles|tailwind)\.css$/,
+        replacement: resolve(root, "src/styles.css"),
       },
       { find: "@voidmix/themes", replacement: resolve(root, "src/index.ts") },
     ],

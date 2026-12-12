@@ -16,7 +16,7 @@ Zero-FOUC theming for **React**, **TanStack Start**, and **TanStack Router** —
 - **Multi-attribute & custom storage support** — target `"class"`, `"data-theme"`, any `data-*`, or an array like `["class", "data-theme"]`; persist via `localStorage`, `cookie`, `"both"`, or a custom `storageAdapter` (Tauri, Electron, tests).
 - **Cross-tab synchronization** — keeps tabs in sync via both `StorageEvent` and `BroadcastChannel` (including `storage="cookie"` mode).
 - **Cookie SSR helpers (`@voidmix/themes/server`)** — runtime-agnostic `parseThemeCookie`, `resolveRequestTheme`, `serializeThemeCookie`, `getHtmlThemeProps`, and `getThemeScript` (zero React, zero DOM).
-- **Scoped themes (`<ThemeScope>`, `observeTheme`, `@voidmix/themes/tailwind.css`)** — nest light cards inside dark pages (or vice versa, including `theme="system"`) with CSS `@scope`-aware Tailwind v4 `dark:` variants and Canvas/chart theme observation.
+- **Scoped themes (`<ThemeScope>`, `observeTheme`, `@voidmix/themes/styles.css`)** — nest light cards inside dark pages (or vice versa, including `theme="system"`) with CSS `@scope`-aware Tailwind v4 `dark:` variants and Canvas/chart theme observation.
 
 ---
 
@@ -41,7 +41,7 @@ Peer dependencies: `react >= 18` (and optional `@tanstack/react-router >= 1` whe
 | `@voidmix/themes` | React 18/19 core (`ThemeProvider`, `useTheme`, `ThemeScope`, `useThemeScope`, `useThemeScopeProps`, `observeTheme`, plus SSR helpers). Zero router dependency. |
 | `@voidmix/themes/tanstack` | TanStack Start / TanStack Router `ThemeProvider` using `<ScriptOnce>` (re-exports everything from `@voidmix/themes`). |
 | `@voidmix/themes/server` | Pure server/runtime-agnostic helpers (`parseThemeCookie`, `resolveRequestTheme`, `serializeThemeCookie`, `getHtmlThemeProps`, `getThemeScript`). |
-| `@voidmix/themes/tailwind.css` | Tailwind CSS v4 `@custom-variant dark` with `@scope` boundary support for `<ThemeScope>`. |
+| `@voidmix/themes/styles.css` | Tailwind CSS v4 `@custom-variant dark` with `@scope` boundary support for `<ThemeScope>`. Also available as `@voidmix/themes/tailwind.css`. |
 
 ---
 
@@ -126,7 +126,7 @@ Import the `@scope`-aware dark variant in your CSS entry:
 
 ```css
 @import "tailwindcss";
-@import "@voidmix/themes/tailwind.css";
+@import "@voidmix/themes/styles.css";
 ```
 
 Then render isolated subtrees anywhere:
